@@ -437,7 +437,7 @@ def launcher_html(url: str, token: str) -> str:
 def serve(root: Path, port=8765, open_browser=True):
     session = Session(root)
     token = secrets.token_urlsafe(32)
-    secret_dir = private_dir()
+    gui_dir = private_dir()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -497,8 +497,8 @@ def serve(root: Path, port=8765, open_browser=True):
             except (ValueError, OSError) as exc:
                 self.reply(400, {"error": str(exc)})
 
-    token_file = secret_dir / "token"
-    launcher = secret_dir / "open.html"
+    token_file = gui_dir / "token"
+    launcher = gui_dir / "open.html"
     server = None
     try:
         server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
@@ -510,11 +510,11 @@ def serve(root: Path, port=8765, open_browser=True):
             server.server_close()
         for path in (token_file, launcher):
             path.unlink(missing_ok=True)
-        secret_dir.rmdir()
+        gui_dir.rmdir()
         raise
     # (paths only: the token itself stays in the private files)
     print(f"Courier GUI: {url}\n"
-          f"Open {launcher.as_uri()} to use it. The private files are in {secret_dir}.\n"
+          f"Open {launcher.as_uri()} to use it. The private files are in {gui_dir}.\n"
           "Press Ctrl-C to stop.", flush=True)
     if open_browser:
         webbrowser.open(launcher.as_uri())
@@ -528,7 +528,7 @@ def serve(root: Path, port=8765, open_browser=True):
         for path in (token_file, launcher):
             path.unlink(missing_ok=True)
         try:
-            secret_dir.rmdir()
+            gui_dir.rmdir()
         except OSError:
             pass
     return 0
