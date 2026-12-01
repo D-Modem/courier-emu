@@ -8,6 +8,10 @@ SIP 5072, RTP base 4072. It answers automatically after one ring. It uses V.22 1
 For this experiment, ME_V42_T400_MS=5000 makes the detection time of error control longer.
 Service log: /root/courier-x2-service/service.log in the container.
 The credentials stay on the hosts. They are not in this artifact.
+`provision.py` writes the SIP password to `sip-password` in the service
+directory (mode 0600, in a directory with mode 0700). It does not write it to
+`/tmp`. `start.sh` gives it to `sip_v90_modem` with `--password`, because that
+program has no other input for it yet.
 
 COURIER_X2_ACTIVATE=1 enables one frame for each v42_restart. The frame is queued after
 two seconds of transmit bits in LAPM_DATA. Frame: 01 02 0a 02 25.
