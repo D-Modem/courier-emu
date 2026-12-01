@@ -512,8 +512,9 @@ def serve(root: Path, port=8765, open_browser=True):
             path.unlink(missing_ok=True)
         secret_dir.rmdir()
         raise
+    # (paths only: the token itself stays in the private files)
     print(f"Courier GUI: {url}\n"
-          f"Open {launcher.as_uri()} to use it (the access token is in {token_file}).\n"
+          f"Open {launcher.as_uri()} to use it. The private files are in {secret_dir}.\n"
           "Press Ctrl-C to stop.", flush=True)
     if open_browser:
         webbrowser.open(launcher.as_uri())
