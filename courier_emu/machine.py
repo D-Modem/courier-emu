@@ -1121,17 +1121,23 @@ class CourierMachine:
         if (not self.online_mode and recent[1:] == b"CONNECT"
                 and recent[:1] in (b"\r", b"\n")):
             self.online_mode = True
+            self._clear_dte_lines()
             self.serial_trace.append("entered-data-mode")
             observer = getattr(self, '_rom_link_errors', None)
             if observer is not None:
                 observer.arm_bank_trace()
-        # And NO CARRIER is the way back: the firmware has dropped the call and
-        # its command parser owns the port again. The whole line, CR included,
-        # so payload that merely mentions it does not end the session early.
+        # NO CARRIER is the way back only when the firmware agrees. In a call
+        # the bytes on this stream are the far end's data, so the far end can
+        # send this text too. While the firmware holds its hook relay, the
+        # call is up and the text is payload; the relay release ends data
+        # mode (see `_follow_firmware_hook`). Without a modeled relay the
+        # text is the only signal, as before.
         tail = bytes(byte & 0x7F for byte in self._serial_tail[-12:])
         if self.online_mode and tail == b"\nNO CARRIER\r":
-            self.online_mode = False
-            self.serial_trace.append("left-data-mode")
+            if self._firmware_holds_line():
+                self.serial_trace.append("no-carrier-text-while-off-hook")
+            else:
+                self._leave_data_mode("left-data-mode")
         if (self.online_mode and self._serial_input_after_connect
                 and value & 0x7F == 0x0A):
             guard = AFTER_CONNECT_GUARD_MS * INSTRUCTIONS_PER_MS
@@ -1143,6 +1149,58 @@ class CourierMachine:
             self.serial_trace.append("connect: scheduled held data")
         if self.console is not None:
             self.console.write(value & self._dte_data_mask(0xFF if self.online_mode else 0x7F))
+
+    def _clear_dte_lines(self) -> None:
+        """Discard the partial DTE lines that the command front-ends collect.
+
+        Call this when data mode starts or stops. A part line from one mode
+        must not join a line in the other mode. Data bytes typed in a call
+        must not become the start of a command after the call.
+        """
+        for name in ('_alternate_line', '_rom_command_line'):
+            line = getattr(self, name, None)
+            if line is not None:
+                line.clear()
+
+    def _firmware_holds_line(self) -> bool:
+        """Tell if the firmware holds its hook relay closed.
+
+        The relay is a board output that only the firmware drives. Use it as
+        the firmware's own statement that a call is in progress. Return
+        False when the run has no front panel model.
+        """
+        panel = getattr(self, 'panel', None)
+        return panel is not None and panel.off_hook
+
+    def _leave_data_mode(self, event: str) -> None:
+        """Go back to command mode and record `event` in the serial trace."""
+        self.online_mode = False
+        self._clear_dte_lines()
+        self.serial_trace.append(event)
+
+    def _follow_firmware_hook(self, off_hook: bool) -> None:
+        """End data mode when the firmware releases its hook relay.
+
+        A released relay means the firmware has ended the call, whatever
+        text the DTE stream shows. This is the firmware state that ends data
+        mode when the result code text cannot be trusted.
+        """
+        if not off_hook and self.online_mode:
+            self._leave_data_mode("left-data-mode: hook released")
+
+    def _rom_parser_owns_port(self, uc: Any) -> bool:
+        """Tell if the ROM's command parser, not a data receiver, gets DTE bytes.
+
+        The firmware puts its current receive state in the command cell.
+        In a call, that cell holds the data receiver until "+++" puts the
+        online command state there. Only the command states parse lines.
+        """
+        layout = getattr(self, '_rom_serial', None)
+        if layout is None or not getattr(self, '_rom_dte_opened', False):
+            return not self.online_mode
+        command = int.from_bytes(uc.mem_read(layout.callbacks + 4, 2), "little")
+        return command in (layout.command_idle, layout.command_collecting,
+                           layout.online_idle)
 
     def _dte_transmit_permitted(self) -> bool:
         """Let an in-flight character finish; CTS gates the next start bit.
@@ -1950,6 +2008,7 @@ class CourierMachine:
                     self._trace_serial("originate state=2 result=e")
                     if not self._originate_connect_published:
                         self.online_mode = True
+                        self._clear_dte_lines()
                         # This is a diagnostic completion, not a negotiated
                         # modem result. Never invent a rate here; CONNECT
                         # remains plain until the datapump reports one.
@@ -2367,7 +2426,11 @@ class CourierMachine:
                     # firmware, which parses it for itself. Nothing is
                     # intercepted; the line model needs the text only to
                     # know whether this end was told to answer or to call.
-                    if byte in (10, 13):
+                    # Data bytes in a call are not commands: collect only
+                    # while the firmware's command parser owns the port.
+                    if not self._rom_parser_owns_port(_uc):
+                        self._rom_command_line.clear()
+                    elif byte in (10, 13):
                         self._online_attention_armed = False
                         typed = attention_body(bytes(self._rom_command_line))
                         self._rom_command_line.clear()
@@ -2852,6 +2915,7 @@ class CourierMachine:
                     ):
                         self.dsp_bridge.force_connected_event()
                         self.online_mode = True
+                        self._clear_dte_lines()
                         # The firmware result path is precisely what is being
                         # bypassed here, so provide the DTE-visible boundary
                         # explicitly rather than making --force-online silent.
@@ -3274,6 +3338,8 @@ class CourierMachine:
                     self._trace_serial(
                         f"hook {'off' if self.panel.off_hook else 'on'} pc={pc:05x}"
                     )
+                if self.panel.off_hook != previous_hook:
+                    self._follow_firmware_hook(self.panel.off_hook)
                 if self.nvram is not None and port == 0x10:
                     self.nvram.write_latch(value)
             if 0xFF00 <= port <= 0xFFFF:
