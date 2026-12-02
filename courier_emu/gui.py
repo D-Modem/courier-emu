@@ -8,8 +8,10 @@ from pathlib import Path
 import re
 import secrets
 import signal
+import stat
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -386,9 +388,56 @@ class Session:
                     "lamps": dict(self.lamps)}
 
 
+def private_dir() -> Path:
+    """Make a new directory that only this user can open (mode 0700).
+
+    The directory is under $XDG_RUNTIME_DIR/courier-emu when that directory
+    belongs to this user and has no group or other access. Otherwise it is a
+    new directory in the system temporary directory. The caller removes it.
+    """
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    if runtime and os.path.isabs(runtime):
+        base = Path(runtime) / "courier-emu"
+        try:
+            base.mkdir(mode=0o700, exist_ok=True)
+            info = base.lstat()
+            if (stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid()
+                    and not info.st_mode & 0o077):
+                return Path(tempfile.mkdtemp(prefix="gui-", dir=base))
+        except OSError:
+            pass
+    return Path(tempfile.mkdtemp(prefix="courier-emu-gui-"))
+
+
+def write_private(path: Path, text: str) -> None:
+    """Write text to a new file that only this user can read (mode 0600).
+
+    The file must not exist already (O_EXCL), and a symbolic link at path is
+    not followed.
+    """
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def launcher_html(url: str, token: str) -> str:
+    """Return a small page that opens the GUI at url with the token.
+
+    The token is in the URL fragment, which the browser does not send to the
+    server. The GUI page reads it, keeps it for this tab, and removes it from
+    the address bar.
+    """
+    target = json.dumps(f"{url}#token={token}")
+    return ("<!doctype html><meta charset=utf-8><title>Courier GUI</title>"
+            f"<script>location.replace({target})</script>"
+            "<p>Opening the Courier GUI.</p>\n")
+
+
 def serve(root: Path, port=8765, open_browser=True):
     session = Session(root)
     token = secrets.token_urlsafe(32)
+    gui_dir = private_dir()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -412,8 +461,9 @@ def serve(root: Path, port=8765, open_browser=True):
             if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
                 return self.reply(403, {"error": "Invalid host"})
             if self.path == "/":
+                # The page has no token: a local user who can connect cannot read it here.
                 html = Path(__file__).with_name("gui.html").read_text()
-                return self.reply(200, html.replace("__TOKEN__", token), "text/html; charset=utf-8")
+                return self.reply(200, html, "text/html; charset=utf-8")
             if not self.authorized():
                 return self.reply(403, {"error": "Unauthorized"})
             if self.path == "/api/state":
@@ -447,11 +497,27 @@ def serve(root: Path, port=8765, open_browser=True):
             except (ValueError, OSError) as exc:
                 self.reply(400, {"error": str(exc)})
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    url = f"http://127.0.0.1:{server.server_port}/"
-    print(f"Courier GUI: {url}\nPress Ctrl-C to stop.", flush=True)
+    token_file = gui_dir / "token"
+    launcher = gui_dir / "open.html"
+    server = None
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+        url = f"http://127.0.0.1:{server.server_port}/"
+        write_private(token_file, token + "\n")
+        write_private(launcher, launcher_html(url, token))
+    except BaseException:
+        if server is not None:
+            server.server_close()
+        for path in (token_file, launcher):
+            path.unlink(missing_ok=True)
+        gui_dir.rmdir()
+        raise
+    # (paths only: the token itself stays in the private files)
+    print(f"Courier GUI: {url}\n"
+          f"Open {launcher.as_uri()} to use it. The private files are in {gui_dir}.\n"
+          "Press Ctrl-C to stop.", flush=True)
     if open_browser:
-        webbrowser.open(url)
+        webbrowser.open(launcher.as_uri())
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -459,6 +525,12 @@ def serve(root: Path, port=8765, open_browser=True):
     finally:
         server.server_close()
         session.stop()
+        for path in (token_file, launcher):
+            path.unlink(missing_ok=True)
+        try:
+            gui_dir.rmdir()
+        except OSError:
+            pass
     return 0
 
 

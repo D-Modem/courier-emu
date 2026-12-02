@@ -1,6 +1,9 @@
 #!/bin/sh
 set -eu
+umask 077
 cd /root/courier-x2-service
+# provision.py writes sip-password with mode 0600; keep it so.
+chmod 600 sip-password
 for proc in /proc/[0-9]*; do
     [ "$(readlink "$proc/cwd" 2>/dev/null || true)" = "$PWD" ] || continue
     [ "$(cat "$proc/comm" 2>/dev/null || true)" = "sip_v90_modem" ] || continue
@@ -23,6 +26,10 @@ export COURIER_TX_AUDIO_CAPTURE=/root/courier-x2-service/audio.tx.ulaw
 export ME_G711_CAPTURE=/root/courier-x2-service/audio
 export DS_RX_BIT_DUMP=/root/courier-x2-service/rx.bits
 export DS_TX_BIT_DUMP=/root/courier-x2-service/tx.bits
+# sip_v90_modem (a v90modem build, not in this repository) takes the
+# password only as --password, thus `ps` shows it while the service runs.
+# Change this line when that program can read the password from a file or
+# from the environment.
 exec ./sip_v90_modem --sip-server asterisk.net.cryan.nz --username 6012 \
     --password "$(cat sip-password)" --local-port 5072 --rtp-port 4072 \
     --mode v22-1200 --auto-answer 1 --pty-link /tmp/courier-x2-6012 \

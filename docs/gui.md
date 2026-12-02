@@ -62,6 +62,28 @@ emulator session. If you close the browser, the modem does not stop. The
 terminal history and the diagnostic history each keep the latest 200,000
 characters.
 
+## Access token
+
+Each start of the GUI makes a new access token. The server accepts API
+requests only with this token. The page from the server does not contain
+the token, thus other users on the computer cannot get it from the server.
+
+- The GUI writes the token to a file named `token`, and a launcher page to
+  a file named `open.html`. Only your user can read these files (mode
+  0600). They are in a new directory that only your user can open (mode
+  0700): under `$XDG_RUNTIME_DIR/courier-emu/` if that directory is
+  private, otherwise in the system temporary directory.
+- The GUI opens `open.html` in the browser. This page opens the GUI with
+  the token in the URL fragment (`#token=...`). The browser does not send
+  the fragment to the server. The GUI page keeps the token for the tab and
+  removes it from the address bar.
+- With `--no-browser`, open the `open.html` file that the GUI prints when
+  it starts.
+- When the GUI stops, it removes the files.
+
+A browser tab that you opened before a restart of the GUI has an old token.
+Open the new `open.html`.
+
 ## Calls from the GUI
 
 Before you start an analog XMF/ROM modem, select a **Connection**:

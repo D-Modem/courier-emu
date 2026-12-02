@@ -3,6 +3,7 @@ import http.client
 import json
 from pathlib import Path
 import signal
+import stat
 import subprocess
 import sys
 import threading
@@ -365,3 +366,57 @@ def test_http_forwards_connection_board_and_call_actions(tmp_path):
             thread.join(5)
         assert not thread.is_alive()
         session_type.return_value.stop.assert_called_once()
+
+
+def test_token_is_only_in_private_files(tmp_path, monkeypatch):
+    # The page has no token; the token and the launcher are 0600 files in a
+    # 0700 directory, removed at exit.
+    from http.server import ThreadingHTTPServer
+    runtime = tmp_path / 'run'
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setenv('XDG_RUNTIME_DIR', str(runtime))
+    ready = threading.Event()
+    servers = []
+
+    def make_server(*args):
+        server = ThreadingHTTPServer(*args)
+        servers.append(server)
+        return server
+
+    with patch('courier_emu.gui.Session'), \
+         patch('courier_emu.gui.ThreadingHTTPServer', side_effect=make_server), \
+         patch('courier_emu.gui.secrets.token_urlsafe', return_value='private-test-token'), \
+         patch('courier_emu.gui.webbrowser.open', side_effect=lambda uri: ready.set()) as browser:
+        thread = threading.Thread(target=serve, args=(tmp_path, 0, True))
+        thread.start()
+        assert ready.wait(5)
+        port = servers[0].server_port
+        try:
+            (secret_dir,) = (runtime / 'courier-emu').iterdir()
+            assert stat.S_IMODE(secret_dir.stat().st_mode) == 0o700
+            for name in ('token', 'open.html'):
+                assert stat.S_IMODE((secret_dir / name).stat().st_mode) == 0o600
+            assert (secret_dir / 'token').read_text() == 'private-test-token\n'
+            launcher = (secret_dir / 'open.html').read_text()
+            assert f'http://127.0.0.1:{port}/#token=private-test-token' in launcher
+            assert browser.call_args.args[0] == (secret_dir / 'open.html').as_uri()
+            connection = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
+            connection.request('GET', '/')
+            response = connection.getresponse()
+            assert response.status == 200
+            assert b'private-test-token' not in response.read()
+            connection.close()
+        finally:
+            servers[0].shutdown()
+            thread.join(5)
+        assert not thread.is_alive()
+        assert not list((runtime / 'courier-emu').iterdir())
+
+
+def test_write_private_refuses_an_existing_file(tmp_path):
+    from courier_emu.gui import write_private
+    target = tmp_path / 'token'
+    target.write_text('old')
+    with pytest.raises(FileExistsError):
+        write_private(target, 'new')
+    assert target.read_text() == 'old'
