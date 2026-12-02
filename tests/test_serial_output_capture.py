@@ -90,3 +90,47 @@ def test_validator_rejects_missing_or_incomplete_capture(validator, tmp_path):
     path.write_bytes(b'abc')
     with pytest.raises(ValueError, match='reported total'):
         validator({'serial_bytes_total': 4}, path)
+
+
+def test_no_carrier_text_while_firmware_holds_line_is_payload():
+    m = capture_machine()
+    m.panel = SimpleNamespace(off_hook=True)
+    m._alternate_line = bytearray(b'partial')
+    for value in b'\r\nCONNECT 28800\r\n':
+        m._capture_serial(value)
+    assert m.online_mode
+    assert m._alternate_line == b''
+    for value in b'data\r\nNO CARRIER\r\n':
+        m._capture_serial(value)
+    assert m.online_mode
+    assert 'left-data-mode' not in m.serial_trace
+    m._alternate_line.extend(b'typed in the call')
+    m._follow_firmware_hook(False)
+    assert not m.online_mode
+    assert m._alternate_line == b''
+    assert m.serial_trace[-1] == 'left-data-mode: hook released'
+
+
+def test_no_carrier_after_hook_release_leaves_data_mode():
+    m = capture_machine()
+    m.panel = SimpleNamespace(off_hook=False)
+    for value in b'\r\nCONNECT\r\n':
+        m._capture_serial(value)
+    for value in b'\r\nNO CARRIER\r\n':
+        m._capture_serial(value)
+    assert not m.online_mode
+    assert m.serial_trace[-1] == 'left-data-mode'
+
+
+def test_rom_parser_owns_port_follows_the_command_cell():
+    m = capture_machine()
+    layout = SimpleNamespace(callbacks=0x100, command_idle=0x10,
+                             command_collecting=0x20, online_idle=0x30)
+    cell = {'value': 0x4502}
+    uc = SimpleNamespace(mem_read=lambda address, size: cell['value'].to_bytes(2, 'little'))
+    m._rom_serial = layout
+    m._rom_dte_opened = True
+    assert not m._rom_parser_owns_port(uc)
+    for value in (0x10, 0x20, 0x30):
+        cell['value'] = value
+        assert m._rom_parser_owns_port(uc)
