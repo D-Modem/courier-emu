@@ -154,6 +154,11 @@ build `.build/apple_line`, the macOS audio permissions, the hardware selection
 and the firmware and settings that qualify. This is not a general USB or serial
 modem driver.
 
+The helper must be in the repository or in the firmware folder. The GUI
+resolves links before it does this check. If the helper is in a different
+folder, the GUI does not start the worker. Use the command line option
+`--apple-modem` for a helper in a different folder.
+
 **WARNING:** Connect the A1082 FXO to a powered FXS/PBX analog line. Do not
 connect it directly to a different modem that has no power. A dial can make a
 real call that costs money. The GUI asks for a confirmation at each start.

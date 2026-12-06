@@ -189,8 +189,13 @@ class Session:
             if sys.platform != "darwin":
                 raise ValueError("The Apple USB modem line bridge requires macOS")
             helper = text("helper")
-            path = Path(helper).expanduser() if helper else Path(__file__).resolve().parents[1] / ".build/apple_line"
+            repository = Path(__file__).resolve().parents[1]
+            path = Path(helper).expanduser() if helper else repository / ".build/apple_line"
             path = (path if path.is_absolute() else self.root / path).resolve()
+            # The API runs this file, so accept only a helper in the
+            # repository or in the firmware folder, after links resolve.
+            if not any(path.is_relative_to(base) for base in (repository, self.root)):
+                raise ValueError("Apple line helper must be in the repository or the firmware folder")
             if not path.is_file() or not os.access(path, os.X_OK):
                 raise ValueError("Apple line helper not executable; build tools/build_apple_line.py first")
             rate = integer("rate", 10286, 7200, 10286)
