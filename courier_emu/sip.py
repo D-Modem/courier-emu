@@ -319,21 +319,23 @@ class SipSession:
             self.server_host, self.server_port, socket.AF_INET, socket.SOCK_DGRAM
         )
         self.server_address = addresses[0][4]
+        # Bind SIP and RTP to the one local address that routes to the
+        # server, not to all interfaces. A connected probe socket gives
+        # that address without sending a packet.
+        probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            probe.connect(self.server_address)
+            bind_ip = probe.getsockname()[0]
+        finally:
+            probe.close()
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.socket.bind(("0.0.0.0", config.local_port))
+        self.socket.bind((bind_ip, config.local_port))
         self.socket.connect(self.server_address)
         self.socket.setblocking(False)
         self.local_ip, self.local_port = self.socket.getsockname()
-        if self.local_ip == "0.0.0.0":
-            probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            try:
-                probe.connect(self.server_address)
-                self.local_ip = probe.getsockname()[0]
-            finally:
-                probe.close()
 
         self.rtp_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.rtp_socket.bind(("0.0.0.0", config.rtp_port))
+        self.rtp_socket.bind((bind_ip, config.rtp_port))
         self.rtp_socket.setblocking(False)
         self.rtp_port = self.rtp_socket.getsockname()[1]
         self.remote_rtp: tuple[str, int] | None = None

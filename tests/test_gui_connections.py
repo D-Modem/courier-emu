@@ -114,9 +114,9 @@ def test_peer_roles_and_pcm_option(launch, role, audio_only):
     assert session.state()['connection']['audio_only'] is audio_only
 
 
-def test_physical_bridge_and_board_options(launch, tmp_path):
+def test_physical_bridge_and_board_options(launch):
     session, spawn, _ = launch
-    helper = tmp_path / 'helper with spaces'
+    helper = session.root / 'helper with spaces'
     helper.touch()
     helper.chmod(0o700)
     with patch('courier_emu.gui.sys.platform', 'darwin'):
@@ -172,9 +172,9 @@ def test_listener_never_unlinks_existing_path(launch):
 
 
 @pytest.mark.parametrize('field,value', [('rate', 9999), ('gain', -0.1), ('gain', float('nan'))])
-def test_physical_settings_rejected_before_launch(launch, tmp_path, field, value):
+def test_physical_settings_rejected_before_launch(launch, field, value):
     session, spawn, _ = launch
-    helper = tmp_path / 'helper'
+    helper = session.root / 'helper'
     helper.touch()
     helper.chmod(0o700)
     connection = {'mode': 'physical', 'helper': str(helper), 'confirmed': True, field: value}
@@ -189,6 +189,25 @@ def test_physical_requires_platform_and_executable(launch):
     with patch('courier_emu.gui.sys.platform', 'linux'), pytest.raises(ValueError, match='macOS'):
         session.start('board.rom', connection=connection)
     with patch('courier_emu.gui.sys.platform', 'darwin'), pytest.raises(ValueError, match='not executable'):
+        session.start('board.rom', connection=connection)
+    spawn.assert_not_called()
+
+
+@pytest.mark.parametrize('inside', [False, True])
+def test_physical_helper_outside_allowed_folders_never_spawns(launch, tmp_path, inside):
+    # An executable outside the repository and the firmware folder, given
+    # directly or through a link in the firmware folder, is refused.
+    session, spawn, _ = launch
+    helper = tmp_path / 'outside-helper'
+    helper.touch()
+    helper.chmod(0o700)
+    path = helper
+    if inside:
+        path = session.root / 'linked-helper'
+        path.symlink_to(helper)
+    connection = {'mode': 'physical', 'helper': str(path), 'confirmed': True}
+    with patch('courier_emu.gui.sys.platform', 'darwin'), \
+         pytest.raises(ValueError, match='repository or the firmware folder'):
         session.start('board.rom', connection=connection)
     spawn.assert_not_called()
 
