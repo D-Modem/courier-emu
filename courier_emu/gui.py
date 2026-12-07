@@ -195,8 +195,10 @@ class Session:
             # repository or in the firmware folder, after links resolve.
             # A relative path starts at the firmware folder.
             real = os.path.realpath(os.path.join(self.root, raw))
-            if not any(real.startswith(base.rstrip(os.sep) + os.sep)
-                       for base in (repository, str(self.root))):
+            # One startswith call on the resolved path: CodeQL takes it as
+            # a path check, but not a check in a generator.
+            allowed = tuple(base.rstrip(os.sep) + os.sep for base in (repository, str(self.root)))
+            if not real.startswith(allowed):
                 raise ValueError("Apple line helper must be in the repository or the firmware folder")
             path = Path(real)
             if not path.is_file() or not os.access(path, os.X_OK):
