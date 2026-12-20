@@ -560,6 +560,8 @@ class CourierMachine:
         dsp_peek: dict[int, str] | None = None,
         dsp_write_watch: int | None = None,
         dsp_acquisition_assist: bool = False,
+        dsp_rom: bytes | None = None,
+        si3034_mclk: int | None = None,
         mem_watch: tuple[int, int] | None = None,
         trace_rom_link_errors: bool = False,
         trace_rom_lapm: bool = False,
@@ -909,6 +911,8 @@ class CourierMachine:
                 dsp_write_watch=dsp_write_watch,
                 trace_rom_link_errors=trace_rom_link_errors,
                 rx_acquisition_assist=dsp_acquisition_assist,
+                dsp_rom=dsp_rom,
+                si3034_mclk=si3034_mclk,
                 # Option switch 5. On a leased pair this is what makes one
                 # end the answerer, so the line model reads it from the same
                 # strap the firmware does.
@@ -1349,6 +1353,24 @@ class CourierMachine:
                     and board is not None and board.finished
                     and daa is not None
                     and (daa.off_hook or self._serial_started))
+
+    def _paced_3453_runtime(self) -> bool:
+        """Whether the waits of the supervisor must run after the resident loads.
+
+        2.1.1 paces the set-up messages to the DSP with the 5C0EF busy-wait.
+        If the model makes the wait shorter, the messages fill the 24-word
+        mailbox ring at 02DC/02DE before the frame interrupt reads it. Then
+        the ring loses part of a message. The word-pair read of the interrupt
+        goes past the write pointer. After that, it reads old ring words
+        again and again. One of these words is `0001`, a cold start.
+
+        The firmware must also complete its dial-tone wait at 5DBE7. The poll
+        routine of the line detector sets 0649 from the loop-current replies
+        of the DSP.
+        """
+        board = getattr(self.dsp_bridge, "board3453", None)
+        return bool(board is not None and board.profile.supervisor_paced
+                    and board.finished)
 
     def _needs_code_hook(self) -> bool:
         """Whether anything in this run reads per-instruction state.
@@ -2119,7 +2141,8 @@ class CourierMachine:
             # asynchronous interrupts in the CPU-only harness.
             if (hot and self.fast_delays
                     and address in (0x5C0F3, 0x5C0D4, 0x5868C)
-                    and not self._clocked_3453_runtime()):
+                    and not self._clocked_3453_runtime()
+                    and not self._paced_3453_runtime()):
                 _uc.reg_write(UC_X86_REG_CX, 1)
                 self.accelerated_delays += 1
             if hot and (self.fast_delays and address in (0x5C0E3, 0x5C0C4, 0x5867C)):
@@ -2157,6 +2180,7 @@ class CourierMachine:
                 self.fast_delays
                 and self.tick_source is None
                 and address in (0x5DB9D, 0x5DBE7)
+                and not self._paced_3453_runtime()
             ):
                 daa = self.dsp_bridge.daa if self.dsp_bridge is not None else None
                 if address == 0x5DBE7 and daa is not None and daa.detector_present:

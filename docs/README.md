@@ -101,6 +101,7 @@ This page lists the technical notes. Start with [Usage](usage.md) and [Current b
 
 ## The board and the ASIC
 
+- [3453B: run 2.1.x through the DSP ROM of the board](3453b-dsp-rom-profile.md)
 - [3453C Si3034 serial codec](3453c-si3034-emulation.md)
 - [x2 executable code retained in 3453C 2.3.33](3453c-x2-code.md)
 - [Pinning out the NEC ASIC](asic-pinout.md)

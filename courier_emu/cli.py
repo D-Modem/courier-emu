@@ -208,6 +208,8 @@ def _worker_command(args: argparse.Namespace) -> list[str]:
             raise ValueError("--line-audio-only requires --line-link")
         if args.exchange or args.sip_server or args.force_online:
             raise ValueError("--line-audio-only cannot use exchange, SIP, or forced online mode")
+    if (args.dsp_rom or args.si3034_mclk) and not args.with_dsp:
+        raise ValueError("--dsp-rom and --si3034-mclk need --with-dsp")
     image = load_image(args.image, firmware_mode=args.firmware_mode, power_on=args.power_on)
     if args.with_dsp and not hasattr(image, "dsp_program_segments"):
         raise ValueError(
@@ -265,6 +267,10 @@ def _worker_command(args: argparse.Namespace) -> list[str]:
         command.append("--track-executed")
     if args.dsp_acquisition_assist:
         command.append("--dsp-acquisition-assist")
+    if args.dsp_rom:
+        command.extend(("--dsp-rom", str(Path(args.dsp_rom).resolve())))
+    if args.si3034_mclk:
+        command.extend(("--si3034-mclk", str(args.si3034_mclk)))
     if (
         args.with_dsp
         or args.daa_line
@@ -293,7 +299,9 @@ def _worker_command(args: argparse.Namespace) -> list[str]:
         revision = args.daa_codec_revision
         if revision is None:
             from .firmware3453 import profile_for
-            revision = 0x13 if profile_for(image) is not None else DAA_REVISION
+            # All 3453 boards, the 3453B also, report DAA revision 0013 (ATI7).
+            revision = (0x13 if args.dsp_rom or profile_for(image) is not None
+                        else DAA_REVISION)
         command.extend(("--daa-codec-revision", str(revision)))
     if apple:
         command.extend(("--apple-modem", str(Path(apple).resolve()),
@@ -1238,6 +1246,19 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="diagnostic: after AT&T1 has verified TX and analog return activity, "
         "open the demodulator decision gate even if carrier acquisition stalls",
+    )
+    run.add_argument(
+        "--dsp-rom",
+        metavar="PATH",
+        help="the on-chip DSP ROM of a 3453B (8192 words, little-endian), read "
+        "from a board. A 2.1.x image then runs as a 3453B. Not distributed.",
+    )
+    run.add_argument(
+        "--si3034-mclk",
+        type=_number,
+        metavar="HZ",
+        help="the Si3034's master clock on a 3453 board (default 2880000: "
+        "2.1.1 programs Fs = MCLK/400, 7200 Hz, for call progress)",
     )
     run.add_argument(
         "--dsp-batch",

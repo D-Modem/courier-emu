@@ -455,8 +455,11 @@ class CourierDspBridge:
         rx_acquisition_assist: bool = False,
         legacy_carrier_fallback: bool = False,
         auto_answer: bool = True,
+        dsp_rom: bytes | None = None,
+        si3034_mclk: int | None = None,
     ) -> None:
         self.image = image
+        self.si3034_mclk = si3034_mclk
         self.rx_acquisition_assist = rx_acquisition_assist
         self.expected_bootstrap = image.dsp_program_segments()[0][1]
         # A ROM locates its payload through its own download call site, which
@@ -488,8 +491,19 @@ class CourierDspBridge:
         # it is mask ROM; the upper half has not been compared across parts.
         from .mailbox_compare import program as _program_words
         resident_origin = self.image.dsp_program_segments()[0][0]
-        self.is3453 = resident_origin == 0x1000 and boot_rom.pmst_setting(
-            _program_words(self.image), resident_origin) == 0x18b8
+        # The resident of a 3453B (2.1.x) loads at 8000 through the ROM of the
+        # board. Only a copy read from a board can supply that ROM.
+        self.profile3453b = None
+        if dsp_rom is not None:
+            if resident_origin != 0x8000:
+                raise ValueError(
+                    f"--dsp-rom is for a 3453B image (resident at 8000), "
+                    f"not one whose resident loads at {resident_origin:04x}")
+            from .board3453 import profile_3453b
+            self.profile3453b = profile_3453b(dsp_rom)
+        self.is3453 = self.profile3453b is not None or (
+            resident_origin == 0x1000 and boot_rom.pmst_setting(
+                _program_words(self.image), resident_origin) == 0x18b8)
         self.board3453 = None
         self.maps_onchip_rom = boot_rom.maps_onchip_rom(
             _program_words(self.image), resident_origin
@@ -501,7 +515,7 @@ class CourierDspBridge:
         self.boot_rom_enabled = self.is3453 or (
             self.maps_onchip_rom and self.transfer is ROM_TRANSFER
         )
-        self.core = NativeC5x(image, model="c52" if self.is3453 else "c51")
+        self.core = NativeC5x(image, model="c52" if self.is3453 and self.profile3453b is None else "c51")
         self._configure_boot_rom()
         self._configure_frame_interrupt()
         self._reset_asserted = True
@@ -1384,10 +1398,22 @@ class CourierDspBridge:
                 self.core.set_data_event_limit(int(limit))
             self._rate_trace_enabled = True
 
+    @property
+    def _dsp_qualifies_dial_tone(self) -> bool:
+        """Whether the detector of the DSP, not this model, qualifies dial tone.
+
+        The DAA model counts the tone that it generates. After five qualified
+        frames, it starts to dial, and the tone stops. If the DSP has its own
+        call-progress detector, the DSP must hear more tone than five frames.
+        If the tone stops after five frames, the supervisor reports NO DIAL TONE.
+        """
+        board = self.board3453
+        return bool(board is not None and board.profile.dsp_qualifies_dial_tone)
+
     def _configure_boot_rom(self) -> None:
         if self.is3453:
             from .board3453 import Board3453
-            self.board3453 = Board3453(self)
+            self.board3453 = Board3453(self, self.profile3453b, mclk=self.si3034_mclk)
             return
         if not self.boot_rom_enabled:
             if self.maps_onchip_rom:
@@ -1990,6 +2016,7 @@ class CourierDspBridge:
         previous = self.asic_registers.get(header, 0)
         self.asic_registers[header] = data
         self.asic_writes[header] += 1
+        self._end_dial_tone_on_digit(header)
         if self.is3453:
             # The 2.3.x resident translates 7d/82/83 to Si3034 registers
             # 16/17/18, and 84 carries a raw serial control. In particular,
@@ -2052,6 +2079,17 @@ class CourierDspBridge:
         ):
             self._v8_armed = True
             self._call_resume_pending = True
+
+    def _end_dial_tone_on_digit(self, header: int) -> None:
+        """If the DSP qualifies dial tone, the first digit stops the tone.
+
+        Before the first digit, the DSP listens to the tone. Refer to
+        `_dsp_qualifies_dial_tone`.
+        """
+        if (self._dsp_qualifies_dial_tone and self.exchange is None
+                and self.daa is not None and header == DIAL_TONE_TAG
+                and self.daa.operation == "originate"):
+            self.begin_dialing()
 
     def _observe_dial_tone(self, header: int, data: int) -> None:
         """Play what the supervisor's dialer just asked the board to play.
@@ -3252,6 +3290,7 @@ class CourierDspBridge:
                         self.core.queue_serial_rx(samples)
                 if (
                     self.exchange is None
+                    and not self._dsp_qualifies_dial_tone
                     and self.dial_digits
                     and self.daa.operation == "originate"
                     and self.daa.dial_tone_qualified
