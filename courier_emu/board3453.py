@@ -3,13 +3,78 @@
 The first loader writes data RAM, which aliases external program RAM at
 1000..7FFF. No payload words are installed by this transport: the DSP's IN
 instructions do that. Runtime uses the same ASIC at DSP I/O 8057..805F.
+
+The 3453B (supervisor 2.1.x) uses the same loader protocol from its own,
+larger ROM. We do not distribute that ROM. `--dsp-rom` gives a copy read from
+a board, and `profile_3453b` gives the differences.
 """
+from dataclasses import dataclass
+
 from . import boot_rom
+
+#: The 3453B's on-chip ROM is 8K words (TMS320C51 class).
+ROM_3453B_WORDS = 0x2000
+
+
+@dataclass(frozen=True)
+class Profile3453:
+    """What differs between the 3453 boards' DSP ROMs and residents."""
+
+    name: str
+    rom: bytes
+    #: DSP I/O address of the host interface (8057..), or 0 where the ROM
+    #: and resident reach it as memory-mapped registers (57..5B).
+    io_base: int
+    #: Data RAM that aliases external program RAM, if any.
+    shared_window: tuple[int, int] | None
+    #: The poll loop of the ROM loader. When the DSP is there, the board is ready.
+    loader_pc: int
+    #: (from, to): a jump that replaces the board wiring through which reset
+    #: gets to the loader. This model does not have that wiring.
+    loader_jump: tuple[int, int] | None
+    #: The resident runtime loader's destination pointer.
+    overlay_cell: int
+    #: Whether the runtime loader runs from INT2 (else from the main loop).
+    overlay_irq: bool
+    overlay_steps: int
+    #: The supervisor paces the DSP set-up with real delay loops. If the model
+    #: skips them, the mailbox ring overflows before the frame interrupt reads it.
+    supervisor_paced: bool = False
+    #: The DSP's own call-progress detector qualifies dial tone, so the line
+    #: must carry it until the supervisor starts to dial.
+    dsp_qualifies_dial_tone: bool = False
+
+
+def profile_3453c() -> Profile3453:
+    return Profile3453("3453C", boot_rom.mask_rom_3453c(), 0x8000, (0x1000, 0x7FFF),
+                       0xF61, None, 0x7F62, True, 20000)
+
+
+def profile_3453b(rom: bytes) -> Profile3453:
+    """The 3453B (25 MHz, supervisor 2.1.x) with its on-chip ROM supplied.
+
+    Its loader uses the protocol of the 3453C at memory-mapped 57..5B. Bit 8
+    of 57 signals a group, and the loader acknowledges it with 0100. Bit 9
+    signals the end. Reset gets to the loader through a BIO sequence at
+    0DE5/0E18, and the wiring of the board decides that sequence. Thus the
+    model jumps to 0E1A after the ROM sets its registers. The runtime loader
+    of the 2.1.1 resident (8138) keeps its pointer in FF62. It acknowledges a
+    group with 0300, and it runs from the main loop, which serial frames wake.
+    """
+    if len(rom) != ROM_3453B_WORDS * 2:
+        raise ValueError(
+            f"a 3453B DSP ROM is {ROM_3453B_WORDS} words, got {len(rom) // 2}")
+    return Profile3453("3453B", bytes(rom), 0, None, 0x0E28, (0x0DE5, 0x0E1A),
+                       0xFF62, False, 400000,
+                       supervisor_paced=True, dsp_qualifies_dial_tone=True)
+
 
 class Board3453:
 
-    def __init__(self, bridge):
+    def __init__(self, bridge, profile: Profile3453 | None = None,
+                 mclk: int | None = None):
         self.bridge = bridge
+        self.profile = profile = profile or profile_3453c()
         self.started = False
         self.identity_reported = False
         self.destination = bridge.image.dsp_program_segments()[0][0]
@@ -25,9 +90,13 @@ class Board3453:
         self.overlay_groups = 0
         self.core.configure_host_mailbox()
         self.core.configure_si3034_codec()
-        self.core.set_host_io_base(0x8000)
-        self.core.library.courier_c5x_set_shared_window(self.core.handle, 0x1000, 0x7fff)
-        self.core.load_rom(boot_rom.mask_rom_3453c())
+        if profile.io_base:
+            self.core.set_host_io_base(profile.io_base)
+        if profile.shared_window:
+            self.core.library.courier_c5x_set_shared_window(self.core.handle, *profile.shared_window)
+        self.core.load_rom(profile.rom)
+        if mclk:
+            self.core.set_codec_mclk(mclk)
         self.core.set_mpmc_pin(0)
         self.core.load_program(bytes(len(bridge.expected_bootstrap)), self.destination)
         self.core.set_io(0x57, 0)
@@ -53,12 +122,17 @@ class Board3453:
         if self.started:
             return
         self.core.set_io(0x58, self.entry)
+        jump = self.profile.loader_jump
         for _ in range(0x1000):
-            if self.core.state()['pc'] == 0xf61:
+            pc = self.core.state()['pc']
+            if jump and pc == jump[0]:
+                self.core.set_pc(jump[1])
+                continue
+            if pc == self.profile.loader_pc:
                 break
             self.core.step(1)
         else:
-            raise RuntimeError(f'3453C ROM did not reach loader: {self.core.state()}')
+            raise RuntimeError(f'{self.profile.name} ROM did not reach loader: {self.core.state()}')
         self.started = True
 
     def commit(self, finish=False):
@@ -119,8 +193,9 @@ class Board3453:
             core.set_io(0x58 + n, int.from_bytes(payload[2 * n:2 * n + 2], 'little'))
         before = core.io_port_stats([0x57]).get('0x57', {}).get('writes', 0)
         core.set_io(0x57, core.io(0x57) | 0x200)
-        core.interrupt(1)
-        for _ in range(20000):
+        if self.profile.overlay_irq:
+            core.interrupt(1)
+        for _ in range(self.profile.overlay_steps):
             core.step(1)
             stats = core.io_port_stats([0x57]).get('0x57', {})
             if stats.get('writes', 0) > before and stats.get('last_write') == 0x300:
@@ -130,7 +205,7 @@ class Board3453:
         # The loader restores BMAR from its saved pointer at 1158, then
         # records the completed transfer's end in 7F62 at 116B. Foreground
         # code can use BMAR meanwhile, so its pre-interrupt value is unrelated.
-        destination = (core.data(0x7f62) - 4) & 0xffff
+        destination = (core.data(self.profile.overlay_cell) - 4) & 0xffff
         actual = b''.join(core.program((destination + n) & 0xffff).to_bytes(2, 'little')
                           for n in range(4))
         if actual != payload:
@@ -174,7 +249,7 @@ class Board3453:
                     self.overlay_groups = 0
                 else:
                     self.overlay_pending = True
-                    self.overlay_mark = self.core.data_write_count(0x7f62)
+                    self.overlay_mark = self.core.data_write_count(self.profile.overlay_cell)
             elif self.finished and value == 2:
                 self.overlay_commit()
             return
@@ -230,7 +305,7 @@ class Board3453:
             return (1 << size * 8) - 1
         if port == 0x1e:
             if self.overlay_pending:
-                if self.core.data_write_count(0x7f62) == self.overlay_mark:
+                if self.core.data_write_count(self.profile.overlay_cell) == self.overlay_mark:
                     return 3
                 self.overlay_pending = False
             return 7
