@@ -125,8 +125,8 @@ ATI6's formatter at `ccd88` prints hours/minutes/seconds from
 
 Consequently steady-state displayed seconds advance once per **200 system
 ticks**, while the Hayes S-register conversions use 100 ticks per second
-(see the derivation in `courier_emu/pit.py`). That explains the approximately
-half-scale ATI6 field without concluding that the media clock is half-speed.
+(see the derivation in `courier_emu/pit.py`). That explains why the ATI6 field is about
+half scale, without concluding that the media clock is half-speed.
 Do not double the PIT clock to "correct" this display.
 
 `tools/probe_imodem_firmware_accounting.py` executes the original arithmetic

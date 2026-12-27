@@ -355,7 +355,7 @@ ring at `0x1a00`, read back to the write pointer), across four dials with
 
     run 1-4  NO CARRIER  n=960  hook=239  0x03 pulses on port 0x5c at 148, 370
 
-Not approximately - the same sample index in all four. The mailbox low byte idles
+Not about - the same sample index in all four. The mailbox low byte idles
 at `0x82`, drops to `0x02` around the seizure, and pulses bit 0 once 0.30 s
 *before* the hook closes and once 0.43 s after it. The high byte `0x5e` never
 moves. A no-dial control with `ATS0=0` is flat throughout.
@@ -567,7 +567,7 @@ on 350+440 after the flash.
 running: `IDSDL302.ROM` and the 4.03d capture want a continuous tone (`eu` 425 is
 the ITU-T E.180 tone the Russian build is presumably tuned to and produces the
 most reports), and the stock 7.3.14 capture wants `us` 350+440. Neither is
-currently the default for its own image - `--exchange-dial-tone` defaults to `us`
+now the default for its own image - `--exchange-dial-tone` defaults to `us`
 for everything. Tying the default to the image's DSP revision is the obvious fix
 and is **not** made yet, because the level model above is still wrong and would
 confound any confirming sweep.

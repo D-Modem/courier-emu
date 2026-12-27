@@ -130,7 +130,7 @@ configuration of the second port is identical:
 | `TSPC` writes | `0x0038` then `0x00f8`, at `0x808a`/`0x808c` | **identical** |
 | `SPC` writes | `0x0008` then `0x40c8` | **identical** |
 | `IMR` | `0x002a` | **identical** |
-| `TRCV` reads via MMR | none | **none** |
+| `TRCV` reads through MMR | none | **none** |
 | `TSPC` reads | none | **none** |
 
 `IMR = 0x002a` is INT2, TINT and XINT. **The ASIC drives `INT2`, DSP pin 39**
@@ -166,7 +166,7 @@ The clock is a better discriminator than the pin count:
 >   drives because `TSPC` `MCM = 1`, then it is really `TDR`. Then a device
 >   really transmits into the second port.
 
-Also find if `TDR` is only **strapped to `DR`**. Designers frequently tie an
+Also check if `TDR` is only **strapped to `DR`**. Designers frequently tie an
 unused serial input to an active adjacent signal, as an alternative to VDD. In
 that condition, pin 44 changes state without an address to it.
 

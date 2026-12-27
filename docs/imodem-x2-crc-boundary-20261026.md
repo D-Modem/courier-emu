@@ -4,7 +4,7 @@
 
 The [2026-10-27 DSP boundary and S39 investigation](imodem-x2-s39-headroom-20261027.md)
 locates malformed incoming bits before DSP deframing and identifies the captured
-analog profile's invalid S39=0 transmit level. Setting S39=8 via AT removes the
+analog profile's invalid S39=0 transmit level. Setting S39=8 through AT removes the
 observed upstream BLERs in four bounded calls. One 20-second x2 duplex gate passes,
 but a 60-second run still stalls downstream; sustained x2 is not qualified.
 The [later downstream trace](imodem-x2-downstream-output-boundary-20261027.md)

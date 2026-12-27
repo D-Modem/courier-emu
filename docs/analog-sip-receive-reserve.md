@@ -8,7 +8,7 @@ padded with silence, even when all RTP samples arrived intact but their
 handoff crossed a service boundary. That damages modem training/data.
 
 The adapter retains the start of the received waveform during priming.
-A later [block-priming correction](sip-exchange-block-priming.md) ensures the
+A later [block-priming correction](sip-exchange-block-priming.md) makes sure the
 reserve covers the full paced service block even when the exchange renders
 it in smaller slices; direct-helper tests alone missed that distinction. Once
 started, it consumes samples in order without interpolation, repetition or

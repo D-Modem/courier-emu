@@ -465,7 +465,7 @@ as a confirmation.
 The measurements support only the shape. The image has 1,145 words. Its
 multiply density is 25.3 per thousand, against 46-54 for the PCM cores. Its
 `rpt` density is 11.4, against 55-67. It has no large lookup table (the entropy
-is approximately 6.0-6.7 for each 128-word block, with no peaks). It has a
+is about 6.0-6.7 for each 128-word block, with no peaks). It has a
 branch into the shared core. This is a small decision-and-mapping layer. To
 find which mapping it implements, you must read the code. Measurements are not
 sufficient.

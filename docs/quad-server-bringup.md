@@ -390,7 +390,7 @@ received byte into the wrong half or fabricate demodulated data.
   after the bounded Quad process exits is expected test termination, not
   evidence of an established modem call.
 
-Reproduce the strict, currently failing negotiation check:
+Reproduce the strict, now failing negotiation check:
 
 ```sh
 PYTHONPATH=. .venv/bin/python tools/probe_quad_pair.py \
@@ -622,7 +622,7 @@ requested durations, at least ten intact records each way, no traffic gap
 over five seconds, retained carrier, and no UART loss, CPU/DSP error or PCM
 underrun. Failed setup and incomplete windows cannot pass. A five-second
 receive stall fails early, preserving progress and Quad RAM for diagnosis.
-Traffic currently requires the default 100-ms bearer frames.
+Traffic now requires the default 100-ms bearer frames.
 
 **The original default-rate test failed (before the PCM fix below).** The 64-character-record control delivers
 332 verified application bytes to Quad, but the caller receives only 260

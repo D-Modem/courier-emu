@@ -109,7 +109,7 @@ the gap threshold and recorded one analogue BLER during the window (first
 pending error at line frame 4193, health end at 4961), plus a qualifying
 full-bank observation. That observation is not itself a byte-loss count.
 
-PIT minus executed DSP time remained approximately 0.148621 s across the x2
+PIT minus executed DSP time remained about 0.148621 s across the x2
 calls, the initial CPU/DSP epoch offset rather than accumulating relative
 clock debt. This demonstrates coherent accounting, **not complete reliability**.
 

@@ -187,7 +187,7 @@ no clock correction or gain change was applied to live audio.
 
 The low-buffer experiment exposed a separate, concrete scheduling defect:
 `apple-binary-traffic-buffer128-repeat-20261024` recorded a **55.252-ms USB status
-poll**, longer than its approximately 25-ms output cushion. The existing strict
+poll**, longer than its output cushion of about 25 ms. The existing strict
 underrun guard correctly stopped the call; independent readback verified release
 and protection. The silence/retune probe alone had not exposed this load case.
 

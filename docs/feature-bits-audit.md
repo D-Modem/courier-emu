@@ -1,6 +1,6 @@
 # Audit of the Courier feature bits
 
-Written in ASD-STE100 Simplified Technical English.
+Written in Simplified Technical English.
 
 This document gives the result of an audit of the feature record (record 2,
 `ATC8`) in the Courier supervisor firmware. It tells which bits have an

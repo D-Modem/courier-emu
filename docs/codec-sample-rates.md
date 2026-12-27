@@ -9,7 +9,7 @@
 > bridge still converts only once. The later sections that describe a separate
 > datapump PCM stream are retained as investigation history.
 >
-> With nominal MCLK 2.880 MHz at timing word `0078`, the six currently
+> With nominal MCLK 2.880 MHz at timing word `0078`, the six now
 > modelled rows are:
 >
 > | index | timing word | B | effective MCLK | codec/serial rate |

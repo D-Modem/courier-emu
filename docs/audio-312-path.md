@@ -80,7 +80,7 @@ serial output word with the word that the original mixer put in the buffer.
 
 The WAV uses **7200 samples/second**. We inferred this from the labelled phase
 increments of the keypad: digit 1 uses `18c8` and `2afd`, which agree with
-approximately 697 and 1209 Hz at that rate. This is not yet a measurement of
+about 697 and 1209 Hz at that rate. This is not yet a measurement of
 the physical codec clock.
 
 That value is the rate of the **dial path**. Do not read it as the only sample

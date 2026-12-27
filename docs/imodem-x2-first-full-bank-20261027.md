@@ -208,7 +208,7 @@ or the captured full-bank output attempts.
 
 The subsequent [clock-phase/source controls](imodem-x2-clock-phase-20261027.md)
 find no progressive CPU/DSP cycle debt or checked transport discontinuity before
-a fresh rejection, but measure approximately 3200 DSP XF edges versus 2392
+a fresh rejection, but measure about 3200 DSP XF edges versus 2392
 synthetic CPU frame IRQ entries per second. The existing XF/finer-polling
 experiment then passes fresh offline and wall-clock 60-second gates at 52000,
 plus a fresh wall-clock 60-second repeat at 53333, without bank exhaustion.

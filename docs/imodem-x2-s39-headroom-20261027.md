@@ -79,7 +79,7 @@ independently checks the supplied 403 ROM and fresh analog/I-modem calls:
 - **CA2D3..CA2D9** exclude zero and values above 29 before the store to 04B5.
 - Readback in the fresh matched upstream-rate calls confirms S39 **00/08**
   and DSP gain cells **0392/FFF0 = 7CFF/2FD6**, respectively. Both retain
-  **B=78 bits per eight symbols at 3200 baud**, i.e. 31200 upstream.
+  **B=78 bits per eight symbols at 3200 baud**, that is, 31200 upstream.
 
 The earlier waveform audit found that the original PM=1 multiply followed by
 shifted SACH can wrap the output word at the excessive gain. Codec attenuation

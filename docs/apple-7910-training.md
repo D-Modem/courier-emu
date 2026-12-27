@@ -28,7 +28,7 @@ The native `bri-test-answerer` config still names controller 1/7910 and controll
 2/7900, and its worker sets `AT+MS=V90,1`. However its 7910 workers log no
 CONNECT after their 11:06 startup; its 7900 workers do log V.90 connections with
 other callers. This does not establish the native Eicon as the receiver of our
-7910 training. The separate MultiTech chat initialization currently sets
+7910 training. The separate MultiTech chat initialization now sets
 `ATE0V1S0=1S109=0`. No owned TTY was opened, profile changed, service restarted
 or competing call stopped. Actual received CM and the precise physical route
 remain to be captured. Evidence is private at
@@ -66,7 +66,7 @@ stream show zero loss. That does **not** mean the ATA received the PBX's stream.
 The hardware waveform independently shows six short mismatch bursts around RTP
 packet starts **7.12, 7.46, 7.64, 7.96, 8.48, and 8.80 s**. Each spans about
 21–26 ms including the offline filter's edge response; the audio returns to close
-agreement between bursts. Fixed linear-channel predictions have approximately
+agreement between bursts. Fixed linear-channel predictions have about
 0.7–1.1% relative mean-square error in adjacent clean packet interiors, versus
 roughly 31–263% in these affected interiors. These are **model residuals, not
 calibrated SNR/BER or independently measured per-packet loss counts**.
@@ -100,7 +100,7 @@ selected reports; extraction success is not silently presented as healthy media.
 Evidence in the repeat's `training-analysis/`: `ata-rtcp-validated.json`,
 `jm-phase.png`, `jm-phase-bursts.json`, `jm-timing-scan.json`,
 `jm-unique-transition-alignment.npz`, and the retained analysis scripts.
-`pbx-readonly-network-state.json` records a subsequent read-only check: route via
+`pbx-readonly-network-state.json` records a subsequent read-only check: route through
 `192.168.88.1`, no configured egress netem/qdisc impairment in the PBX container.
 Its cumulative interface counters are **not call-time deltas** and cannot locate
 the drop. No network configuration was changed and no new call was needed.
@@ -115,7 +115,7 @@ The following times use the first **remote RTP packet** as zero, with the
 Courier stream's 41.63-ms origin offset added. They are approximate demodulator
 sample decisions / signal search windows, not calibrated physical DAC times.
 
-| approximately | direction | measured observation |
+| time (about) | direction | measured observation |
 |---:|---|---|
 | 4.25–6.59 s | Eicon → Courier | 2100-Hz answer-tone band |
 | 5.89 s onward | Courier → Eicon | V.21 ch1 CM repeats `e0 c1 65 13 10 27 0a 0d` |
@@ -152,7 +152,7 @@ stream starts **1.52213 s later**; comparing their unadjusted sample times would
 produce a false timing diagnosis.
 
 - The remote JM persists from **6.58 to 18.68 s**, rather than ending near 7.9 s.
-  Courier CM persists until approximately **18.58 s** on the common clock.
+  Courier CM persists until about **18.58 s** on the common clock.
 - The ordered native mailbox records the indexed JM bytes
   `c1 65 13 10 2a 8d 47 65 8d 00` and an overlay-6 request. The host observes
   those messages within **18.04–19.04 s**. It transfers overlays 6 and 8 around
@@ -285,7 +285,7 @@ supersedes that checkpoint's `status.json` and blocked-access conclusions.
 After the user supplied switch access, its MAC table located the ATA behind
 **Gi1/0/6**, a shared **1-Gbps** branch. The ATA itself remains **100 Mbps**.
 There were no CRC/collision errors or configured policer on that switch port.
-However, it had transmitted approximately **572 million multicast frames** and
+However, it had transmitted about **572 million multicast frames** and
 was carrying a multi-megabit multicast flood. A short VLAN-70 capture identified
 unsubscribed IPTV streams from **10.69.70.137** to **239.1.1.x:1234**. No IGMP
 querier, registered IPTV groups or multicast-router ports existed on VLAN 70.
@@ -416,7 +416,7 @@ together with `APPLE_CALL_DIAGNOSTICS=1`:
 - Captures pre-instruction accumulator/DP/carry, C51 timer `031a:031b`, retrain
   count `0337`, measured-delay cell `033a`, dispatch/mode cells and
   `fff1/fff2/fff4/fff6/fff7` flags.
-- Drains before reset/close via the existing passive mailbox lifecycle. Logs
+- Drains before reset/close through the existing passive mailbox lifecycle. Logs
   ring saturation, context loss and recording-budget exhaustion explicitly.
 - Never writes guest program/data, consumes DRR, changes a threshold or
   supplies a decoded result. This is a rare-entry probe, **not** a consecutive
@@ -463,7 +463,7 @@ Independent bounded replay probes establish:
 - A separate filtered DRR trace records **all 198,410 actual guest reads at
   `8182`**, exactly matching the native `drr_reads` counter. It stays below its
   500,000-record limit. Correlation of the unique Sd-plus-TRN hardware segment
-  locates it at consumer instruction approximately **816,512,067**, **after**
+  locates it at consumer instruction about **816,512,067**, **after**
   the retrain at **806,842,845**. This is actual consumer ordering, not a
   64-record PC ring or a sample-clock-only plot. Waveform localization remains
   an estimate (correlation 0.969), not a BER/SNR measurement.

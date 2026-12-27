@@ -36,7 +36,7 @@ bypassed the native supervisor pacing gate. An old absolute pacing anchor
 could additionally bank a large instruction deficit during host delays and
 then permit a supervisor sprint.
 
-The timing probe caught approximately 50 mailbox service entries in a
+The timing probe caught about 50 mailbox service entries in a
 10-ms interval, at roughly twice the normal supervisor retirement rate,
 while the PIT remained wall-clock paced. That trips the firmware's
 50-entry watchdog. The failure is not explained by dirty RTP alone.

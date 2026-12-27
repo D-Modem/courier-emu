@@ -16,7 +16,7 @@ Same optimized 403 firmware, same `ATX1S7=20DT6312`, same Apple device and line:
 The level change is **+12.041 dB**. Codec-side analysis of the original quarter-
 scale attempt shows ~69 ms DTMF bursts, with firmware per-tone peaks of about
 0.30 (row) and 0.40 (column). The extra gain factor made the transmitted digital
-levels approximately **-22.5/-20 dBFS**. Unity retains the firmware levels and
+levels about **-22.5/-20 dBFS**. Unity retains the firmware levels and
 stays within PCM16; it does not manufacture or stretch digits.
 
 The original 0.25 was a conservative loopback/test attenuation, not a validated

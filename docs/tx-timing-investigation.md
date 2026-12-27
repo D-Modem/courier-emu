@@ -99,7 +99,7 @@ The analyzer retained **593 intervals / 599.290 seconds**:
   consumed existing reserve while production fell behind.
 - That interval's send sample-clock lateness grew **183.98 ms**. This is not
   a measured 184-ms individual packet gap.
-- Across the full retained window, production approximately caught up:
+- Across the full retained window, production about caught up:
   4,794,080 samples versus 599.290 s of elapsed wall time. Aggregate throughput
   alone therefore hides the excursions relevant to far-end playout.
 
@@ -133,7 +133,7 @@ and `manifest.json` with source/firmware/fixture/library hashes and host/compile
 metadata. The snapshot was already dirty; this is not a clean-revision claim.
 
 A subsequent [runtime-selected x86 FMA optimization](resample-fma-performance.md)
-reduced matched vmhost offline replay time by approximately **2.8%**, with
+reduced matched vmhost offline replay time by about **2.8%**, with
 identical complete reports and RX/TX audio hashes. It is retained as an
 execution-cost improvement, not a validated carrier-stability fix.
 

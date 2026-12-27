@@ -77,7 +77,7 @@ A RX=2208/state=2030, B RX=2127/state=0/TX idle. B still transmits zero.
 * Monitor processing emits header 8008 and its qualified flag word at 21C8..21CF.
   The host sees tag 0008. Status 0809 really reaches the supervisor.
 * Supervisor 6DB86 rejects AL bits 003C from its generic-energy qualification;
-  it sets 1D6B bit 0001 only after 20 eligible reports via 6DB92..6DBCC. Thus
+  it sets 1D6B bit 0001 only after 20 eligible reports through 6DB92..6DBCC. Thus
   receiving nonzero PCM or seeing status bit 0001 alone is not carrier.
 * The answerer progresses to state callback 2030, but the originator never
   receives a handshake-mode command in these traces. The control transition

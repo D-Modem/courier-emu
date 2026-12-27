@@ -799,7 +799,7 @@ not producing output. That is the open end.
 ### What is still neededThree separate things, now that they are separable:
 
 1. **The board latch at port `0x14`** so the probe completes at all - but with
-   its sense wiring settled rather than guessed, because the guess currently
+   its sense wiring settled rather than guessed, because the guess now
    selects a branch whose own identifier says `INT`.
 2. **The 16550 at `0x80`**, which is an ordinary one - the IRQ0 handler only
    uses RBR, THR, LSR and MSR - plus the 8254 tick routed to **IRQ0** rather
@@ -946,7 +946,7 @@ So the chain in the previous section is mechanically right but its conclusion
 was not: opening that branch would put the modem in **fax mode**, not repair
 the result code. A non-fax modem legitimately takes `0xadc82` into the
 epilogue, so the open question is unchanged and is where it always was - why
-the epilogue answers code 3 when `[d08b]` is 0, i.e. when nothing disconnected.
+the epilogue answers code 3 when `[d08b]` is 0, that is, when nothing disconnected.
 
 
 ## Why the epilogue answers 3 when `[d08b]` is 0

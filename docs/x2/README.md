@@ -51,7 +51,7 @@ the individual I-modem update (1.68/KiB). This is direct evidence that these
 are the shared 80186 + C50 per-channel firmware for a Quad x2 Modem NAC. They are not
 the 386/VRTX controller applications of LE/LF/DP/LI.
 
-The raw C50 payload ranges that we can now recover are approximately
+The raw C50 payload ranges that we can now recover are about
 `0xc49b0..0xdf910` in QF 6.0.3 (110,432 bytes / 55,216 words) and
 `0xc2230..0xdb7e0` in QR 6.1.3 (103,856 bytes / 51,928 words). The two start with
 possible little-endian C50 initialization instructions (`bc00`, `ae57`,

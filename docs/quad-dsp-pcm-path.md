@@ -197,7 +197,7 @@ measurement finds the two frequencies selected by the stock phase table and
 the original ISR writes the mixer's exact word to DXR at `83ef`.
 
 The fourth column is a useful image-specific check: QF stores increment
-`0x3b21`, approximately 1663 Hz at the generator's 7200 Hz rate, where the
+`0x3b21`, about 1663 Hz at the generator's 7200 Hz rate, where the
 analog Courier stores `0x3a10` for 1633 Hz. The runner measures QF's value,
 which would not happen if it were accidentally executing the analog image.
 
@@ -264,7 +264,7 @@ samples through compressor `0x817f`, and transmits each result through ISR
 `0x83e1`. A two-second run produces 16,000 A-law codewords and 16,000 mu-law
 codewords for each variant, with the final DXR write at `0x83ef`. The decoded
 ANSam captures show 2100 Hz carrier and symmetric 2084.95/2115.05 Hz sidebands
-at approximately 0.10 of carrier. Results and playable previews are in
+at about 0.10 of carrier. Results and playable previews are in
 `artifacts/quad-answer-g711-20260910/`.
 Entering it with the mixer's ARP=7 decremented the output pointer during
 normalisation and made the apparent codewords constant. The runner now selects

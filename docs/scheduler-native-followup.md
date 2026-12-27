@@ -29,7 +29,7 @@ Selected cumulative costs (nested; **do not add these together**):
 
 These locate candidates, not percentages of unprofiled/live execution. Profiling
 is particularly intrusive for frequent short Python calls. Unprofiled local
-controls took approximately 16.6–16.8 seconds.
+controls took about 16.6–16.8 seconds.
 
 Raw profile: `tmp/tx-timing-followup/current-profile.pstats`, alongside its full
 report and stderr. The source baseline contains pre-existing uncommitted work.

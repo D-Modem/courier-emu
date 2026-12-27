@@ -38,7 +38,7 @@ No reading is an accident. We read each board through two independent
 execution paths: a kernel at external `0x8000`, and a gadget staged into on-chip
 SARAM. On each board, the two paths agree:
 
-| | via `0x8000` | via SARAM |
+| | through `0x8000` | through SARAM |
 |---|---|---|
 | 25 MHz, `0F80` block | present | present |
 | 20.16 MHz, `0F80` block | absent | absent |

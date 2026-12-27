@@ -93,5 +93,5 @@ to reverse the roles, but it is no longer necessary before we try the
 original direction again.
 
 After that, the next question is the pacing.  In this run, 439 octets of fill show that the bearer can almost
-keep the speed of real time. It is necessary to find if *almost* is sufficient for a V.8 handshake.
+keep the speed of real time. It is necessary to check if *almost* is sufficient for a V.8 handshake.
 Do not assume it. The mapped setting now makes that experiment possible.

@@ -33,7 +33,7 @@ change before that event:
   `9445f`, and queues runtime operation `0054:0015`.
 * The automatic path reads `[0a17]`; the manual request flag at `[0a16]` is
   clear. No ATN command or synthetic state transition was injected.
-* The upstream recording then has approximately 507 samples of digital
+* The upstream recording then has about 507 samples of digital
   silence followed by a strong 2400-Hz tone. For example, samples
   399256..399762 of `analog-v90-dil-duplex5000-grid5-20261103/engine-rx.g711`
   are silence. This is compatible with the analogue retrain sequence, not

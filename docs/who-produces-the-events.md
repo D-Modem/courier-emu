@@ -426,7 +426,7 @@ early routine and the `call 8138` waits - `0x801d`, `0x8024`, `0x8028`,
 has six of those waits, each needing the ISR to count three interrupts before
 it clears `@6b`. Eighteen frame interrupts per iteration, against a supervisor
 that gives up after six 5 ms ticks, is the shape of the problem. The lever is
-`m_line_frame_period`, currently 258 cycles.
+`m_line_frame_period`, now 258 cycles.
 
 That is a rate question rather than a protocol one: the addresses, cells and
 bits are confirmed on both sides, and what remains is that the DSP does not
@@ -503,7 +503,7 @@ The mapping checks out against work done independently: tag `0x2f` lands on
 
 Tag `0x34` drains the word and keeps nothing; `0x6b` keeps one byte. Neither
 sets a flag or moves `[0x192]`. In a 400M-instruction leased-line call these
-are the only two messages the DSP sends, so **nothing the DSP currently says
+are the only two messages the DSP sends, so **nothing the DSP now says
 can advance the supervisor.**
 
 ### Tag `0x2c` is the connect, and it is the one that is missing

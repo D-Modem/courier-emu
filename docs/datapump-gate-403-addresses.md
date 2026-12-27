@@ -135,7 +135,7 @@ This is a full datapump exercise with no far end and no phone line.
 The firmware gets to the router through a RAM function pointer, not a direct
 branch. The firmware calls `[0x03ff]` at `0x90ef1` and at `0x92004`
 (immediately after `out 0x1c` / `out 0x1e`, the ASIC mailbox commit).
-Approximately eighty-eight installer sites write it. One of them is:
+About eighty-eight installer sites write it. One of them is:
 
 ```text
 910c6  cli
@@ -315,7 +315,7 @@ sample: idle, off-hook, dialling, ringing during 6 s, and after release.
 
 Three eight-digit `ATG` commands, in command mode, with no call and no dial
 sequencer, put the DTMF of the firmware on a live line. **The operator heard a
-DTMF tone for approximately ten seconds.** This is the length of the armed
+DTMF tone for about ten seconds.** This is the length of the armed
 window. The tone stopped when we sent tag `16`. Thus the resident arms tag
 `13` correctly outside a call, the oscillator runs, and the tone gets to the
 line.
@@ -397,7 +397,7 @@ A trace of DSP program `dc00:ffff` for the full run gives **zero** entries.
 The trace records each PC in the band. Thus this result means that the code
 never executes. It is not a sampling miss. During this time, overlay 6 is
 busy. The last 512 PCs in `9c00:dbff` cover 169 different addresses. These
-include a straight-line block of approximately 130 addresses at
+include a straight-line block of about 130 addresses at
 `0xa0e6-0xa20f`. This block runs on each pass and has the shape of a filter
 kernel.
 
