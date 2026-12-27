@@ -116,7 +116,7 @@ Current read-only PBX checks find:
 
 - 6311/6312/6313 registered to AudioCodes `10.69.70.221`.
 - Historical RasFinder hunt group 3999 tries 8416, 8423, and 8409.
-- 8416 currently has no registered contact and is unavailable.
+- 8416 now has no registered contact and is unavailable.
 
 These facts alone did not identify which physical ATA port reached the
 RasFinder. Subsequent user-requested 6312/6313 calls established actual modem

@@ -17,7 +17,7 @@ The failed transaction is immediately after the original firmware retunes:
 - service 1058: 151 samples at 9600 Hz;
 - service 1059: next 193 samples at 9600 Hz, transport reports EOF.
 
-There are approximately **90.86 ms** between the starts of service 1056 and
+There are about **90.86 ms** between the starts of service 1056 and
 1059, while the first three chunks represent only **21.82 ms** of codec PCM.
 The helper's original priming is 1024 / 10286 = 99.55 ms, but the remaining queue
 at any instant depends on callback phase and earlier delivery jitter. It is not

@@ -82,7 +82,7 @@ not simply accept the first post-J'd event.
 At this earlier checkpoint, each successful run later logged one
 `V90 upstream discontinuity resync` and
 enters a training-and-B1 resynchronization attempt. The original short-payload
-repeat call logs it at approximately 53.8 seconds on the engine trace clock.
+repeat call logs it at about 53.8 seconds on the engine trace clock.
 Therefore these are genuine initial CONNECT and finite exact-payload passes,
 **not** stable 60-second traffic, validated retrain recovery, or hardware
 interoperability qualifications. The initial upstream B1 has 100% template

@@ -2383,7 +2383,7 @@ and for 231 of each 256 counts it is at or above 25. Over an `ATDT` run of 30 M 
 | `0x5c1b7` `mov byte [0x176], 0` | 0 |
 
 Nine of ten DSP interrupts set the alarm. The instruction is a `mov`, not an
-`or`. Thus each of those approximately 6,000 stores also clears bits `0x01`..`0x40`. These are six other
+`or`. Thus each of those about 6,000 stores also clears bits `0x01`..`0x40`. These are six other
 flags that hundreds of sites in the image read and write. The masked
 interrupt does more than stop the countdowns. Because it is absent, a shared byte
 becomes corrupt several thousand times in each run. Consider this effect when you interpret behaviour
@@ -2988,7 +2988,7 @@ from `SDL_CS2.EXE` and `SDL_7666.EXE` hold `0xFFFF` (erased) there. In them, the
 region is 98% empty, because those C51-era packages load to flash
 `0x00000..0x3C000`, fully below the region. We scanned each trailer position in
 all ten `.XMD` payloads, for both a `0x40000` and a `0` start. We found no
-self-consistent CRC. The number of hits is at or below the approximately 8
+self-consistent CRC. The number of hits is at or below the about 8
 coincidences that chance gives from 524,288 positions at 1-in-65,536. The
 one repeated pair (`SDL0430` and `SV_49` at `0x7d24e`) is one coincidence
 that we counted two times, because those two images are different only below `0x40000`. The same scan

@@ -33,11 +33,11 @@ Six alternating-order pairs, 500,000 calls per sample, after warmup:
 | Separate calls | 0.183866 |
 | Combined call | 0.145745 |
 
-That is 1.26x getter throughput, approximately 21% less getter wall time.
+That is 1.26x getter throughput, about 21% less getter wall time.
 An earlier measurement observed 1.23x. Neither is an end-to-end speed claim.
 
 The existing archived offline replay was adapted under `tmp/vmhost-perf/`
-to use local fixture paths, disable network access via its fake SIP session,
+to use local fixture paths, disable network access through its fake SIP session,
 and compare the old/new getter path. Complete parsed JSON reports matched.
 Warm 100-million-instruction process observations were 10.526 s for the old
 path versus 10.603/10.572 s for the new path. An initial old-path run took

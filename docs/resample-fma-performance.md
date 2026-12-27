@@ -40,8 +40,8 @@ identical within this comparison. No profiling instrumentation was enabled.
 | B2 | Runtime FMA | 28.751 | 28.693 |
 | A2 | Portable control | 29.558 | 29.544 |
 
-Median wall time fell from **29.783 s to 28.953 s**, approximately **2.8%**.
-Median child CPU time fell by approximately **2.8%** as well. This is a modest
+Median wall time fell from **29.783 s to 28.953 s**, about **2.8%**.
+Median child CPU time fell by about **2.8%** as well. This is a modest
 end-to-end execution-cost improvement in this replay, not a universal speed
 claim. The small sample set does not eliminate all host/frequency variation.
 

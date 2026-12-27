@@ -38,7 +38,7 @@ is not in the photo. Thus this document does not say what is on it.
 Two `CY7C199-15VC` give 64 KB. On the 16-bit program bus of the C5x, this is
 **32K words - exactly `0x8000`-`0xffff`**. The downloads of the supervisor fill
 this range. The overlay table writes `0x8000`-`0xf8b5` on 302 and
-`0x8000`-`0xf949` on 403, approximately 31K words. Thus the size of the part
+`0x8000`-`0xf949` on 403, about 31K words. Thus the size of the part
 is correct for the job, with a small margin. It also replaces the arithmetic in
 [who-produces-the-events.md](who-produces-the-events.md), which could not put
 those downloads into one 32Kx8 device. There are two devices, and they belong
@@ -264,7 +264,7 @@ Nothing here selects one of them.
 
 ### The generations differ in the firmware, but not the way expected
 
-The user gives these models: a 20 MHz Courier of approximately 1994-97, a
+The user gives these models: a 20 MHz Courier of about 1994-97, a
 25 MHz V.Everything V.90 of 1998-2000, and a 25 MHz "business" Courier from
 2000 with a V.92 update.
 

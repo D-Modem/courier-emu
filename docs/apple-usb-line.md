@@ -87,7 +87,7 @@ export APPLE_MODEM_ADDR=BUS:ADDRESS
 export APPLE_MODEM_AUDIO_UID='unique substring of the corresponding audio UID'
 ```
 
-USB selection refuses ambiguity. Audio and USB selections are separate; ensure
+USB selection refuses ambiguity. Audio and USB selections are separate; make sure
 they refer to the same device. Existing off-hook devices are refused, not taken
 over. Configuration and the hardware sample rate are not restored at exit.
 
@@ -219,7 +219,7 @@ with generated dial tone or successful-carrier events.
 
 `--apple-tx-gain` now defaults to **1.0**, preserving firmware output levels.
 The former 0.25 default added **12.04 dB** of unjustified attenuation. Its DTMF
-components measured approximately -20/-22.5 dBFS, and the ATA collected only `6`
+components measured about -20/-22.5 dBFS, and the ATA collected only `6`
 from `6312`. Changing **only** gain to unity made the full number routable and
 answered; a subsequent 6313 call confirms the fix. Explicit attenuation remains
 available, but a loopback/test level is not a physical-line calibration.

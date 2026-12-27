@@ -91,7 +91,7 @@ Sample indices below are zero-based in its byte-exact 8000-Hz engine recordings.
 | Engine's late recovery transmission | First tested downstream 384-sample window with Rd sign correlation >0.95 starts at **399619**, after upstream silence begins. Logs report abrupt discontinuity and engine-initiated renegotiation, not a response to peer S. |
 
 The S and S-bar fit windows are plateau interiors, not exact boundaries.
-The observed S-to-S-bar transition is approximately sample 378970, about
+The observed S-to-S-bar transition is about sample 378970, about
 2.54 seconds before the later silence. The earlier interpretation based only
 on that silence and Tone A missed the preceding short-renegotiation request.
 

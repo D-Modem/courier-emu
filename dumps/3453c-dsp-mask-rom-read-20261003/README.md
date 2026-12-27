@@ -59,7 +59,7 @@ Only 0A4C, 0CC1, 0DAF and 0E5E are direct call targets in the ROM.
 | 0A4C | signed division |
 | 0A68 | 64-point radix-2 complex FFT (6 stages); twiddle table 0ABD–0B0C |
 | 0B0D | interrupt handler: saturates two values, packs bytes into MMR `@31`, `rete` |
-| 0B21–0BB6 | complex MAC / coefficient-update kernels; 0E13–0E70 wraps them for 64/32/16 taps, then jumps via `@48` |
+| 0B21–0BB6 | complex MAC / coefficient-update kernels; 0E13–0E70 wraps them for 64/32/16 taps, then jumps through `@48` |
 | 0BB7 | table builder using binomial kernel 0C1E (8, −28, 56, −70, …); possibly V.34 shell-mapping tables |
 | 0CEE–0DAE | V.34 receive-side inverse shell mapper and deframer (`mpyu` over data 5440/5470/54C0); 0DAF writes bits into a 128-bit ring at `@28`. Firmware equivalent: 302 overlay 6 BCAF (0D17 = BCD8) |
 | 0DFF | transmit-scale table lookup (see below); firmware copy at 302 overlay 6 A7C0 |
@@ -173,7 +173,7 @@ Together, these three tables map a received point to its label in the
 V.34 constellation. The label is an index 0–415 into one quarter of the 1664-point
 superconstellation, in the energy sequence that shell mapping uses. (An
 earlier revision of this README called 0590 a Viterbi squared-distance
-table. That was not correct. The labels increase approximately with energy, thus the table looked
+table. That was not correct. The labels increase about with energy, thus the table looked
 like a distance.)
 
 Firmware copies: C3B8, C4B8 and C4D8 in overlay 6 of `IDSDL302.ROM`. The lookup is
@@ -289,7 +289,7 @@ in the same way on a different path (`@7c` and data 0865). We did not trace this
   cells of the receiver (034C/034E). Thus, they are probably the training reference of the receiver.
 
 Open: the transmit path at AFDC reads `0260 − @4a`. That is the same region that the
-receive path writes at 0260 + n. We did not find if the two share it at different
+receive path writes at 0260 + n. We did not check if the two share it at different
 times, or if the two directions are not what they seem.
 
 ### Relation to the 302/403 mask ROM

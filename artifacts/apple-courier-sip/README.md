@@ -106,7 +106,7 @@ resampled mono Apple channels.
   overflows, no live filter misses, and independently verified on-hook afterward.
 - Actual clock transitions include 7200 → 8641.234462 → 9600 Hz, and a later
   10267.379679-Hz transition, without a transport error.
-- Hardware RX contains answer-tone bands at approximately **14.8–17.2** and
+- Hardware RX contains answer-tone bands at about **14.8–17.2** and
   **22.8–25.6 seconds** in its off-hook capture clock; caller TX responds.
 - The very high RX levels/near-rail counts are concentrated in dial tone and
   ringback. Complete 15–28-second training windows have zero near-rail samples

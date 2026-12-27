@@ -217,7 +217,7 @@ all locations that we checked, and the inferred bus runs below depend on it.
 Each bare pin number below is an **ASIC** pin. We name DSP and CPU pins as
 such, because otherwise the numbers are the same.
 
-![The ASIC's pins as currently mapped](asic-pinout.svg)
+![The ASIC's pins as now mapped](asic-pinout.svg)
 
 `tools/draw_asic_pinout.py` makes this image, and it holds the map as data.
 When you get a new reading or a correction, edit the table here **and** `PINS`
@@ -830,7 +830,7 @@ The signal on `3A` is not the ASIC. It is an enable level, or a second source
 that gates that output. Read that pin before you assign a signal to the gate.
 
 **This explains a failure that the harness records.**
-[The board measurements below](#measured-on-the-4-03d-board) show `CS`, `RD`
+[The board measurements below](#measured-on-the-403d-board) show `CS`, `RD`
 and `AA` change after `SELF TEST COMPLETED`, with no panel write near that
 point. The three lamps have three *different* mechanisms. `AA` is a latch bit
 that the firmware writes. `CS` is an ASIC pin with no port behind it. `RD`
@@ -1275,7 +1275,7 @@ captured transcripts. Port `0x14` is active low: `0` lights the indicator.
 | `0x10` | 0 | CD line to the DTE | `0x92b1`/`0x9380` set on connect, `0x93a2`/`0x93d9`/`0x96a7` clear on teardown, all gated on `[0x5b4] & 2`; `0x0b45` clears on timer expiry |
 | `0x10` | 3, 5, 6 | serial EEPROM bit-bang | `0x1490`..`0x15a5` |
 
-> **Two rows conflict with [the board measurements below](#measured-on-the-4-03d-board), which
+> **Two rows conflict with [the board measurements below](#measured-on-the-403d-board), which
 > strobed the same bits on this same unit.** That sweep puts **no lamp** on
 > `0x14` bit 6, and identifies it as the front-panel button. The firmware
 > supports this: `0x877cd` starts the self test only when that bit *reads low*,

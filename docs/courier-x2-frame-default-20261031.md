@@ -9,8 +9,8 @@ CPU-only ROM runs and XMF supervisors retain their previous defaults.
 `--frame-source periodic`, `--frame-hz`, explicit polling intervals and
 `COURIER_ROM_XF_INT0=0` retain their override behavior.
 
-The fixed legacy clock services approximately 2400 frame IRQs/s. The x2
-resident generates approximately 3200 XF edges/s after selecting its 9600 Hz
+The fixed legacy clock services about 2400 frame IRQs/s. The x2
+resident generates about 3200 XF edges/s after selecting its 9600 Hz
 codec cadence. The earlier measured discrepancy, finite six-lane exhaustion,
 and valid-input/shortened-output captures are documented in
 [the clock-phase investigation](imodem-x2-clock-phase-20261027.md) and

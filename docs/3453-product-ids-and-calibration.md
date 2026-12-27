@@ -124,7 +124,7 @@ Source: `docs/SI3034.PDF`, Rev. 2.02, sections 5.25–5.27 and register 17.
 
 In these 3453 DSP images mailbox tag `82` writes codec register 17; `81`
 requests its readback; `84` sends raw secondary controls. It is not the
-older ASIC start/hold command. Native `codec_apply_register()` currently
+older ASIC start/hold command. Native `codec_apply_register()` now
 stores register-17 bits and returns them, but does not model ADC offset
 estimation or the 512-frame calibration interval. Therefore a correct
 `0013`, register readback, or line seizure is not proof of calibrated audio.

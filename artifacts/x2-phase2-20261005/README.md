@@ -52,7 +52,7 @@ source is `v90modem/ITU Docs/T-REC-V.34-199610-S!!PDF-E-1.pdf`.
 
 The successful original native I-modem-to-analog capture
 `artifacts/imodem-analog-x2-53333-production-20261003/imodem-tx.g711`
-contains a multitone probe at approximately 5.01–5.17 s, RMS about 2450,
+contains a multitone probe at about 5.01–5.17 s, RMS about 2450,
 not silence. The Table 17 waveform fitted to samples 40240:41040 gives
 89.8356% normalized fit, best offset 35/160, amplitude 718.0457. This supports
 the tone family and duration, not byte-for-byte waveform identity. The software

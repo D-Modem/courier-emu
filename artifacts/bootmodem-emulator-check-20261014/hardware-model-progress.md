@@ -11,7 +11,7 @@ modified. The assembled B/C source remains private and Git-ignored.
   decode, `000E` produces the low-flash alias used by the boot DSP downloader.
   Entry-point hooks no longer rewrite flash memory; they select execution ABI.
 * The transfer sender's temporary RAM-copy window is decoded independently of
-  which supervisor is running. Flash-view refreshes skip currently selected
+  which supervisor is running. Flash-view refreshes skip now selected
   SRAM ranges. Separate physical SRAM backing/alias behavior remains incomplete.
 * Read-only AMD-compatible unlock/autoselect/reset commands. Ordinary RAM-size
   probes cannot program flash. Manufacturer/device values come from recorded

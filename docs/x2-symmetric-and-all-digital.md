@@ -834,7 +834,7 @@ For the V.90 path, the remaining task at the callback level is narrower.
 Attach each variable middle callback to the `TRN1d` generator or to the
 repeating `Jd` serializer.  Also, divide the `c922` tail precisely into MP',
 `Ed`, and `B1d`.  The phase location and the fixed-duration signals do not
-depend on that last naming step.  The separate x2 task is to find if an
+depend on that last naming step.  The separate x2 task is to check if an
 x2-only server build has an equivalent script or a proprietary alternative.
 
 This changes the remaining reverse-engineering task.  It is not "find a

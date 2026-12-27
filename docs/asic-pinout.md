@@ -87,7 +87,7 @@ locations where we checked it, and the inferred bus runs below use it.
 Each bare pin number below is an **ASIC** pin. We name DSP pins and CPU pins as
 such, because the numbers would be ambiguous.
 
-![The ASIC's pins as currently mapped](asic-pinout.svg)
+![The ASIC's pins as now mapped](asic-pinout.svg)
 
 `tools/draw_asic_pinout.py` generates this figure, and it holds the map as
 data. When you add or correct a reading, edit the table here **and** `PINS` in

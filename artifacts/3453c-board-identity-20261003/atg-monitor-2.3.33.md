@@ -24,7 +24,7 @@ needs one. 2.3.33 does not need one, the same as 4.03d.)
 | `ATGN` | `0x825cb` | sets bit 0 of `[0x29c]` (403: `[0x158]`) |
 | `ATGU` | `0x82702` | `clc; ret` |
 | `ATGhhhh` | `0x8257e` | parse, then `57bb:21ab` (403: `8000:1ef1`) |
-| `ATGhhhhdddd` | `0x8258e` | queue `ff00 hhhh dddd` via `6770:0777` |
+| `ATGhhhhdddd` | `0x8258e` | queue `ff00 hhhh dddd` through `6770:0777` |
 | other lengths | `0x825ad` | parse, then `57bb:21a7` (403: `8000:1eed`) |
 
 The queue helper `0x67eab` is identical byte for byte to `0xf678` of the 403, except for the cells:

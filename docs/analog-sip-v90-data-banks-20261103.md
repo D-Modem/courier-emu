@@ -24,7 +24,7 @@ The scheduling repair is now in `courier_emu/bridge.py`, with regressions in `te
 
 SIP run setup selects a 4096-instruction DSP scheduling batch to retain real-time training headroom. That also allowed the DSP to publish several XF edges and fill all six ASIC receive banks before the CPU could acknowledge any of them.
 
-The CPU's 64-instruction IRQ recognition interval did not solve this: recognition cannot observe an edge until the DSP has actually run. Captured CPU bank reads clustered **exactly 4096 guest instructions apart**. At the captured 3,399,663 instructions/s this is approximately 1.205 ms. Even an instantaneous consumer can then drain at most about 4,980 byte-sized bank publications/s, below a 52,000-bit/s downstream's 6,500 bytes/s before considering control publications and burst alignment.
+The CPU's 64-instruction IRQ recognition interval did not solve this: recognition cannot observe an edge until the DSP has actually run. Captured CPU bank reads clustered **exactly 4096 guest instructions apart**. At the captured 3,399,663 instructions/s this is about 1.205 ms. Even an instantaneous consumer can then drain at most about 4,980 byte-sized bank publications/s, below a 52,000-bit/s downstream's 6,500 bytes/s before considering control publications and burst alignment.
 
 A matched live capture distinguishes this from a general inability to decode the downstream:
 
@@ -55,7 +55,7 @@ Archive: `.artifact-archives/analog-sip-vmhost-v90-training-20261102-201937/`.
 
 The isolated experiment applies the same 4096→1024 transition on runtime `000a`, without changing firmware or device capacity. It transitions at CPU instruction 133,377,920. The call reports `CONNECT 50666/ARQ/V90/LAPM/V42BIS` and the readable menu. The answerer journal is archived as `7900-independent-peer-journal.txt`.
 
-The run ends normally at its 300-million-instruction bound, approximately 88.44 seconds wall time. Active receive underruns: **0**; receive rebuffers: **0**; no receive-backlog error. The later DSP mode transitions include renegotiation/retrain sequences, so this is not evidence of a stable long-duration 50,666-bit/s payload link.
+The run ends normally at its 300-million-instruction bound, about 88.44 seconds wall time. Active receive underruns: **0**; receive rebuffers: **0**; no receive-backlog error. The later DSP mode transitions include renegotiation/retrain sequences, so this is not evidence of a stable long-duration 50,666-bit/s payload link.
 
 Earlier coarse-batch normal-mode calls genuinely established `52000/V90/NONE` and `40000/V90/NONE`, but their menus/echoes were corrupt. Lowering the requested rate alone did not fix the transport handoff; those are not usable-link qualifications.
 

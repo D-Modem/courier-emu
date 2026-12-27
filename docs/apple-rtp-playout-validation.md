@@ -234,7 +234,7 @@ Captures contain SIP metadata and audio and should stay private. The tool sets
 - `preflight.json`: Apple status, route, local address, local UDP and PBX link/
   UDP counters. A missing modem fails closed before any call or capture.
 - `local.pcap`, `pbx.pcap`: concurrent captures filtered to the local/PBX UDP
-  path. Local capture uses the routed interface (currently `utun8`); this does
+  path. Local capture uses the routed interface (now `utun8`); this does
   **not** separately observe the tunnel's encrypted underlay.
 - `*-tcpdump.log`: readiness and kernel-drop counts. A capture with missing
   counters, no packets or nonzero kernel drops does not pass.

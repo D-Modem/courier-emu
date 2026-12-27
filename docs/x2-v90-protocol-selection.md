@@ -965,7 +965,7 @@ numbering and must not be converted a second time.
 
 Bit 0 here means the mask-`0001` bit, which is what `opl *, #0001` writes.
 It is **not** the bit the three `bit 0, *` sites read - those are bit code 0,
-i.e. bit 15, the x2 setup flag covered above. Enumerated across both images by
+that is, bit 15, the x2 setup flag covered above. Enumerated across both images by
 resolving the `ar1` each `fff4` access loads, the complete picture is:
 
 ### Two writers, both OR-only
@@ -2625,7 +2625,7 @@ the channel capability byte `73d`):
 
 | cap bit | ITU | Table 14/V.34 field | where the value comes from |
 |---|---|---|---|
-| 0 | 12 | symbol rate 2743 supported | S54, via the five-byte table at banked `1e41` |
+| 0 | 12 | symbol rate 2743 supported | S54, through the five-byte table at banked `1e41` |
 | 1 | 13 | symbol rate 2800 supported | S54 |
 | 2 | 14 | symbol rate 3429 supported | S54 |
 | 3 | 15 | low carrier at 3000 | S54 |
@@ -4747,8 +4747,8 @@ received B reversal. Ten milliseconds later it sends a 160 ms multitone probe,
 then waits silently for the marker. These timings come from V.34 (10/1996)
 §11.2.1.2.3–.5; the probe frequencies/signs come from §10.1.2.4/Table 17.
 The successful original I-modem-to-analog trace contains that probe at
-approximately 5.01–5.17 s; the previous interpretation as a silent gap was
-wrong. Its RMS is approximately 2450, close to the preceding Tone A. The
+about 5.01–5.17 s; the previous interpretation as a silent gap was
+wrong. Its RMS is about 2450, close to the preceding Tone A. The
 software uses that observed PCM-server level, without the ordinary analog
 L1 +6 dB boost. This is a short x2 probe before its marker, not evidence that
 x2 skips all line probing. Repeated unacknowledged INFO0 also restarts

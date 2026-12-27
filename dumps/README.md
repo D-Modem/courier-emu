@@ -37,7 +37,7 @@ the device, firmware identity and SHA-256; treat it as the authority.
 | `dsp-onchip-rom-01/` | 20.16 MHz 403 board (serial 0009540034268322), first read |
 | `dsp-onchip-rom-20mhz-8k/`, `-saram/` | Same 403 board, full 8K; the second read from a gadget running in on-chip SARAM |
 | `dsp-onchip-rom-2806/` | 25 MHz 2806 |
-| `dsp-rom-half0/`, `dsp-rom-half1/`, `dsp-rom-dump-v1/`, `dsp-rom-dump-v2/` | Earlier half and full reads via the diagnostic transport |
+| `dsp-rom-half0/`, `dsp-rom-half1/`, `dsp-rom-dump-v1/`, `dsp-rom-dump-v2/` | Earlier half and full reads through the diagnostic transport |
 
 ## Courier 3453
 

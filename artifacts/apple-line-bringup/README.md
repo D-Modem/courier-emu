@@ -8,7 +8,7 @@ PCM successfully; the failures below are retained for comparison, not the curren
 ## Passing hardware transport (final build)
 
 - `rate-ladder-onhook.json` / `.log`: hardware 10286 Hz; Courier grids 7200,
-  7578.947368, 8000, 9600 and 10266.666667 Hz. Each stage carries approximately
+  7578.947368, 8000, 9600 and 10266.666667 Hz. Each stage carries about
   one second; no active output gaps or input overflow. No off-hook transition.
 - `native-7200-offhook.json` / `.log`: exact native 7200 Hz, 14,400 received codec
   samples over the two-second off-hook stage, no active gaps/overflow.

@@ -54,7 +54,7 @@ contexts (four peer configurations, both call-role values) produce:
 | server / server | `965c`, drop x2 |
 | both symmetric | `958f`, symmetric setup |
 
-After `95ca`, **95e3/95e4 arms the seven-bit INFO receiver**, via `93de`.
+After `95ca`, **95e3/95e4 arms the seven-bit INFO receiver**, through `93de`.
 There is no branch on which side has CME set in this continuation. Quad's
 corresponding server continuation arms its seven-bit receiver at
 `9790/9791`. This explains why clearing a capability bit alone is not proof

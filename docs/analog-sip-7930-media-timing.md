@@ -304,7 +304,7 @@ performance investigation, not a 600-second qualification. It associates
 samples with receive-active, transmit-active or quiet UART intervals rather
 than attributing the entire profile to serial traffic. DSP execution accounted
 for roughly 36–42% of main-thread samples; native-poll preparation about 9–10%.
-Pacing wait was approximately 10% in quiet intervals and 4% in serial-active
+Pacing wait was about 10% in quiet intervals and 4% in serial-active
 intervals. The short TX-only group had only 79 samples and is not a precise
 benchmark.
 
@@ -367,12 +367,12 @@ all samples, clocks, checks, buffers and genuine negotiation. This changes
 content; it remains an explicit diagnostic, not a new default. The receiver
 already clamps larger diagnostic batches to 1024 on streaming-mode entry to
 avoid publishing more than six ASIC-bank bytes between CPU acknowledgments.
-1024 CPU instructions bound coupling to approximately a quarter millisecond;
+1024 CPU instructions bound coupling to about a quarter millisecond;
 this experiment tests reducing Python bridge/poll preparation frequency
 without increasing queues or inserting audio. Configured and effective batch,
 pre-reset serial/FIFO counters, full serial data and PCAP must be checked.
 
-**This control failed**: NO CARRIER at approximately 502 connected seconds,
+**This control failed**: NO CARRIER at about 502 connected seconds,
 114/115 exact replies, one outstanding. The first 129 connected seconds had
 zero TX recovery transitions and raw BLER zero, but later peak sample-clock
 lateness reached 275.1 ms, recovery transitions 777 and raw BLER eight. The
@@ -422,7 +422,7 @@ fetch and waking on a masked peripheral edge, in both stepping paths.
 
 Pinned five-wall-second ABBA microbenchmarks on a performance core measured
 about **10% faster NOP/branch** and **17% faster scalar-memory** throughput.
-The long MACD kernel was approximately flat apart from frequency noise. These
+The long MACD kernel was about flat apart from frequency noise. These
 are CPU-specific kernel measurements, **not an end-to-end modem speedup**:
 a second check showed smaller gains with a masked pending IRQ, and about a
 5.5% regression for that case on an efficiency core. Latest focused regression

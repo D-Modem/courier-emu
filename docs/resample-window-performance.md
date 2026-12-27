@@ -32,9 +32,9 @@ library gave median times:
 | Original Python loop | 0.2781 |
 | Native construction, including conversion to Python tuples | 0.0323 |
 
-This is approximately **8.6x faster table construction**, saving about **246 ms**
+This is about **8.6x faster table construction**, saving about **246 ms**
 on that cold operation. Every table's SHA-256 hash matched. An earlier local ARM
-measurement of the native implementation before symmetry was approximately 8x;
+measurement of the native implementation before symmetry was about 8x;
 do not substitute that for a full-application or connected-phase speedup.
 
 This optimization runs once per process/table-cache lifetime. It does **not**

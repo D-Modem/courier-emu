@@ -93,7 +93,7 @@ Do not claim S54 alone, or the DTE rate alone, explains this result.
   `courier-imodem-test`, `192.168.88.127` at test time.
 - `/root/courier-emu`, copied local working tree; firmware `Ie030002.nac`
   and captured C5x on-chip ROM. This is not a clean-revision build.
-- CPU 1 affinity via `taskset`, Clang 19 native DSP build.
+- CPU 1 affinity through `taskset`, Clang 19 native DSP build.
 - **Opt-in** `COURIER_LIVE_POLL_ELISION=1` and the paced experimental library
   `/root/courier-emu/.build/libcourier_c5x-paced.so`.
 - Both bearer reserve and RTP receive deadline **200 ms**, PCMU, account 2903.

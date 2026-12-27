@@ -116,7 +116,7 @@ structural fix; the first is a number.
 ## 2. The 80186 is not in the audio path; where it goes on the DSP side is
 still open
 
-**This section originally claimed the audio arrives on the C5x serial port via
+**This section originally claimed the audio arrives on the C5x serial port through
 a four-phase handler chain at program `0x01a8`. That was wrong, and the
 correction is below the measurement that stands.**
 

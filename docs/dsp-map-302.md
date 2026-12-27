@@ -417,7 +417,7 @@ same `opl` that this document reads:
 808c  8832       samm  @32      ; TSPC - live prologue code
 ```
 
-  and the prologue enables interrupts at `0x809f`, approximately thirty words
+  and the prologue enables interrupts at `0x809f`, about thirty words
   later. Thus the part would enable interrupts whose vectors are on top of the
   instructions that it executes.
 
